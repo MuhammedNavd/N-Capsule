@@ -24,7 +24,7 @@ bun install
 bun run dev            # http://127.0.0.1:5173
 bun run build          # tsc --noEmit + vite build
 bun run preview        # preview the production build
-bun run verify         # diagram + curriculum verifier
+bun run verify          # diagram + curriculum verifier
 bun run test:e2e       # Playwright smoke suite (starts the dev server)
 ```
 

@@ -26,7 +26,7 @@ export function CourseSidebar({ modules, lessonId, completed, onSelectLesson, on
   }, [activeModuleId]);
 
   // Keep the selected lesson in view when it is opened from search or a URL,
-  // without fighting the user's own scrolling when it is already visible.
+  // without fighting the user’s own scrolling when it is already visible.
   useEffect(() => {
     const box = scrollRef.current;
     const el = activeRef.current;
@@ -76,34 +76,34 @@ export function CourseSidebar({ modules, lessonId, completed, onSelectLesson, on
 
               <div className="module-lessons" id={`module-lessons-${m.id}`} hidden={!isOpen}>
                 {m.lessons.map((l) => {
-                  const active = l.id === lessonId;
-                  const lDone = l.steps.filter((s) => completed.has(lessonKey(l.id, s.id))).length;
-                  return (
-                    <div key={l.id} ref={active ? activeRef : undefined} className={`lesson-group${active ? ' is-active' : ''}`}>
-                      <button className="lesson-row" data-active={active} onClick={() => onSelectLesson(l.id)}>
-                        <span className="lesson-title">{l.title}</span>
-                        <span className="lesson-count">
-                          {lDone}/{l.steps.length}
-                        </span>
-                      </button>
-                      {active && (
-                        <div className="step-list">
-                          {l.steps.map((s, i) => {
-                            const isDone = completed.has(lessonKey(l.id, s.id));
-                            return (
-                              <div className="step-row" key={s.id} data-done={isDone}>
-                                <span className="step-check">
-                                  {isDone ? <Icon name="check" size={10} stroke={2.6} /> : <i style={{ background: `var(--tone-${l.tone})` }} />}
-                                </span>
-                                <span className="step-name">{s.short}</span>
-                                <span className="step-num">{String(i + 1).padStart(2, '0')}</span>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      )}
-                    </div>
-                  );
+                    const active = l.id === lessonId;
+                    const lDone = l.steps.filter((s) => completed.has(lessonKey(l.id, s.id))).length;
+                    return (
+                      <div key={l.id} ref={active ? activeRef : undefined} className={`lesson-group${active ? ' is-active' : ''}`}>
+                        <button className="lesson-row" data-active={active} onClick={() => onSelectLesson(l.id)}>
+                          <span className="lesson-title">{l.title}</span>
+                          <span className="lesson-count">
+                            {lDone}/{l.steps.length}
+                          </span>
+                        </button>
+                        {active && (
+                          <div className="step-list">
+                            {l.steps.map((s, i) => {
+                              const isDone = completed.has(lessonKey(l.id, s.id));
+                              return (
+                                <div className="step-row" key={s.id} data-done={isDone}>
+                                  <span className="step-check">
+                                    {isDone ? <Icon name="check" size={10} stroke={2.6} /> : <i style={{ background: `var(--tone-${l.tone})` }} />}
+                                  </span>
+                                  <span className="step-name">{s.short}</span>
+                                  <span className="step-num">{String(i + 1).padStart(2, '0')}</span>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    );
                 })}
               </div>
             </section>
