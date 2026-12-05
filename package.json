@@ -1,0 +1,26 @@
+{
+  "name": "n-capsule",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "N-Capsule — an interactive request lifecycle lab",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "verify": "bun scripts/verify-diagrams.ts",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "~5.6.2",
+    "vite": "^5.4.10"
+  }
+}
