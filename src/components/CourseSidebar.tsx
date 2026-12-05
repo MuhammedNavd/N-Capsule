@@ -18,12 +18,19 @@ export function CourseSidebar({ modules, lessonId, completed, onSelectLesson, on
 
   const activeModuleId = modules.find((m) => m.lessons.some((l) => l.id === lessonId))?.id ?? modules[0]?.id ?? null;
   const [openModuleId, setOpenModuleId] = useState<string | null>(activeModuleId);
+  const [stepsOpen, setStepsOpen] = useState(true);
 
   // Opening a lesson from search or a URL also opens its module; the other
   // modules stay closed so the course list never turns into a long wall.
   useEffect(() => {
     setOpenModuleId(activeModuleId);
   }, [activeModuleId]);
+
+  // Picking a lesson always reveals its steps, even if the previous one was
+  // collapsed by hand.
+  useEffect(() => {
+    setStepsOpen(true);
+  }, [lessonId]);
 
   // Keep the selected lesson in view when it is opened from search or a URL,
   // without fighting the user’s own scrolling when it is already visible.
@@ -80,14 +87,29 @@ export function CourseSidebar({ modules, lessonId, completed, onSelectLesson, on
                     const lDone = l.steps.filter((s) => completed.has(lessonKey(l.id, s.id))).length;
                     return (
                       <div key={l.id} ref={active ? activeRef : undefined} className={`lesson-group${active ? ' is-active' : ''}`}>
-                        <button className="lesson-row" data-active={active} onClick={() => onSelectLesson(l.id)}>
-                          <span className="lesson-title">{l.title}</span>
-                          <span className="lesson-count">
-                            {lDone}/{l.steps.length}
-                          </span>
-                        </button>
+                        <div className="lesson-head" data-active={active}>
+                          <button className="lesson-row" data-active={active} onClick={() => onSelectLesson(l.id)}>
+                            <span className="lesson-title">{l.title}</span>
+                            <span className="lesson-count">
+                              {lDone}/{l.steps.length}
+                            </span>
+                          </button>
+                          {active && (
+                            <button
+                              type="button"
+                              className="steps-toggle"
+                              aria-expanded={stepsOpen}
+                              aria-controls={`lesson-steps-${l.id}`}
+                              aria-label={stepsOpen ? `Collapse steps for ${l.title}` : `Expand steps for ${l.title}`}
+                              title={stepsOpen ? 'Collapse steps' : 'Expand steps'}
+                              onClick={() => setStepsOpen((open) => !open)}
+                            >
+                              <Icon name="chevron-down" size={11} stroke={2.4} />
+                            </button>
+                          )}
+                        </div>
                         {active && (
-                          <div className="step-list">
+                          <div className="step-list" id={`lesson-steps-${l.id}`} hidden={!stepsOpen}>
                             {l.steps.map((s, i) => {
                               const isDone = completed.has(lessonKey(l.id, s.id));
                               return (

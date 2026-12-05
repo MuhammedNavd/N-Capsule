@@ -85,6 +85,13 @@ test('mobile course drawer opens, lists lessons and closes', async ({ page }) =>
   await expect(sidebar).toBeVisible();
   await expect(sidebar.locator('.lesson-row').first()).toBeVisible();
 
+  const steps = sidebar.locator('.step-list').first();
+  await expect(steps).toBeVisible();
+  await page.getByRole('button', { name: /Collapse steps for/ }).click();
+  await expect(steps).toBeHidden();
+  await page.getByRole('button', { name: /Expand steps for/ }).click();
+  await expect(steps).toBeVisible();
+
   await page.getByRole('button', { name: 'Close course list' }).click();
   await expect(sidebar).toBeHidden();
 });
