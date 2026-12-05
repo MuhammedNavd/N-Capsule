@@ -1,0 +1,23 @@
+{
+  "name": "N-Capsule",
+  "product": "Request Lifecycle Lab",
+  "version": "1.0.0",
+  "endpoint": "/api/n-capsule.json",
+  "unit": "ms",
+  "description": "N-Capsule decomposes a single page load hop by hop and separates network time from compute time.",
+  "presets": [
+    { "id": "baseline", "label": "Baseline", "note": "30 ms RTT · cold DNS", "config": { "rtt": 30, "dnsCache": false, "protocol": "h2", "db": 15, "cdn": false, "assets": 40 } },
+    { "id": "warm", "label": "Warm DNS", "note": "TTL hit · 0 ms lookup", "config": { "rtt": 30, "dnsCache": true, "protocol": "h2", "db": 15, "cdn": false, "assets": 40 } },
+    { "id": "slow-query", "label": "Slow query", "note": "unindexed scan · 400 ms", "config": { "rtt": 30, "dnsCache": false, "protocol": "h2", "db": 400, "cdn": false, "assets": 40 } },
+    { "id": "distant", "label": "Cross-ocean", "note": "Sydney → Virginia · 200 ms", "config": { "rtt": 200, "dnsCache": false, "protocol": "h2", "db": 15, "cdn": false, "assets": 40 } },
+    { "id": "http1", "label": "HTTP/1.1 assets", "note": "6 connections · queuing", "config": { "rtt": 30, "dnsCache": false, "protocol": "http1", "db": 15, "cdn": false, "assets": 40 } }
+  ],
+  "formulas": {
+    "dns": "dnsCache ? 0 : 20",
+    "handshake": "(protocol === 'h3' ? 1 : 2) * effectiveRtt",
+    "request": "effectiveRtt + originHop",
+    "download": "kb * 0.1667 * (effectiveRtt / 30) ^ 0.58",
+    "assetsH2": "assets * 1.8 + 20 * (effectiveRtt / 30) ^ 0.58 + 28",
+    "assetsH1": "ceil(assets / 6) * (effectiveRtt + 8)"
+  }
+}
