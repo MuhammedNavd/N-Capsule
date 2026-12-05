@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.logs/
+.cloud-attachments/
+.freebuff/
+test-results/
+playwright-report/
+blob-report/
+*.local
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
