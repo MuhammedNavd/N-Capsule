@@ -58,15 +58,11 @@ function Component({
   n,
   icon,
   size,
-  tile,
-  tileY,
   cx,
 }: {
   n: TopoNode;
   icon: IconKind;
   size: number;
-  tile: number;
-  tileY: number;
   cx: number;
 }) {
   const { x, y, w, h } = n;
@@ -77,19 +73,7 @@ function Component({
       <rect x={x} y={y} width={w} height={h} rx={13} fill="var(--panel-2)" />
       <rect x={x} y={y} width={w} height={h} rx={13} fill={tone} opacity="0.13" />
       <rect x={x} y={y} width={w} height={h} rx={13} fill="none" stroke={tone} strokeWidth="1.7" />
-      <rect
-        x={cx - tile / 2}
-        y={tileY}
-        width={tile}
-        height={tile}
-        rx={8}
-        fill={tone}
-        fillOpacity="0.3"
-        stroke={tone}
-        strokeOpacity="0.55"
-        strokeWidth="1"
-      />
-      <g transform={`translate(${cx - size / 2} ${tileY + (tile - size) / 2})`} color="var(--text)">
+      <g transform={`translate(${cx - size / 2} ${y + 4})`}>
         <Icon kind={icon} size={size} />
       </g>
     </g>
@@ -297,9 +281,7 @@ export function Diagram({ active, focus, progress, running, subtitles, compact, 
           const isTarget = onPath;
           const cx = n.x + n.w / 2;
           const sub = subtitles?.[n.id] ?? n.sub;
-          const size = n.h >= 84 ? 28 : n.h >= 76 ? 24 : 21;
-          const tile = size + 6;
-          const tileY = n.y + 5;
+          const size = n.h >= 84 ? 42 : n.h >= 80 ? 38 : n.h >= 76 ? 34 : 28;
           const labelY = n.y + n.h - (n.h >= 76 ? 26 : 24);
           const subY = n.y + n.h - 9;
           return (
@@ -331,7 +313,7 @@ export function Diagram({ active, focus, progress, running, subtitles, compact, 
                   strokeWidth="2"
                 />
               )}
-              <Component n={n} icon={iconOf(n)} size={size} tile={tile} tileY={tileY} cx={cx} />
+              <Component n={n} icon={iconOf(n)} size={size} cx={cx} />
               <text
                 x={cx}
                 y={labelY}
