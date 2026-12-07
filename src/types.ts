@@ -40,6 +40,15 @@ export type Scene = {
   label: string;
   nodes: TopoNode[];
   edges: TopoEdge[];
+  /** Labelled trust/deployment boundaries drawn behind the components. */
+  zones?: SceneZone[];
+};
+
+export type SceneZone = {
+  id: string;
+  label: string;
+  nodes: string[];
+  tone?: Tone;
 };
 
 export type Lesson = {
@@ -60,6 +69,44 @@ export type ModuleGroup = {
   lessons: Lesson[];
 };
 
+/**
+ * Component symbol vocabulary. Each kind is a recognisable architecture glyph
+ * (database cylinder, cache chip, queue stack, server rack, shield, …), the way
+ * a draw.io shape library labels its shapes.
+ */
+export type IconKind =
+  | 'database'
+  | 'cache'
+  | 'bucket'
+  | 'queue'
+  | 'stream'
+  | 'server'
+  | 'function'
+  | 'container'
+  | 'balancer'
+  | 'gateway'
+  | 'globe'
+  | 'cloud'
+  | 'monitor'
+  | 'user'
+  | 'dashboard'
+  | 'chip'
+  | 'key'
+  | 'shield'
+  | 'lock'
+  | 'ring'
+  | 'cluster'
+  | 'registry'
+  | 'pipeline'
+  | 'rocket'
+  | 'chat'
+  | 'list'
+  | 'link'
+  | 'chart'
+  | 'search'
+  | 'network'
+  | 'box';
+
 export type TopoNode = {
   id: string;
   x: number;
@@ -69,6 +116,8 @@ export type TopoNode = {
   label: string;
   sub: string;
   tone: Tone;
+  /** Optional override; otherwise inferred from the node label. */
+  kind?: IconKind;
 };
 
 export type TopoEdge = {

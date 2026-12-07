@@ -856,6 +856,22 @@ kbd {
   animation-play-state: paused;
 }
 
+/* A bright spark runs along an active connection, so a wire reads as flow
+   rather than as a static reference line. */
+.edge-flow {
+  animation: wireFlow 2.4s linear infinite;
+}
+
+.diagram:not(.is-running) .edge-flow {
+  animation-play-state: paused;
+}
+
+@keyframes wireFlow {
+  to {
+    stroke-dashoffset: -246;
+  }
+}
+
 @keyframes nodeRing {
   0% {
     opacity: 0.85;

@@ -17,6 +17,7 @@ export const SCENES: Record<SceneId, Scene> = {
   pool: {
     id: 'pool',
     label: 'Server pool',
+    zones: [{ id: 'app', label: 'App tier', nodes: ['sA', 'sB', 'sC'], tone: 'green' }],
     nodes: [
       { id: 'browser', x: 24, y: 182, w: 172, h: 84, label: 'Browser', sub: '500k users', tone: 'blue' },
       { id: 'lb', x: 238, y: 182, w: 152, h: 84, label: 'Load balancer', sub: 'round robin', tone: 'amber' },
@@ -42,6 +43,10 @@ export const SCENES: Record<SceneId, Scene> = {
   sessions: {
     id: 'sessions',
     label: 'Stateless pool',
+    zones: [
+      { id: 'compute', label: 'Compute tier', nodes: ['sA', 'sB'], tone: 'green' },
+      { id: 'state', label: 'Stateful tier', nodes: ['sessions', 'db'], tone: 'violet' },
+    ],
     nodes: [
       { id: 'browser', x: 24, y: 182, w: 166, h: 80, label: 'Browser', sub: 'session cookie', tone: 'blue' },
       { id: 'lb', x: 218, y: 182, w: 150, h: 80, label: 'Load balancer', sub: 'any server', tone: 'amber' },
@@ -67,6 +72,7 @@ export const SCENES: Record<SceneId, Scene> = {
   cache: {
     id: 'cache',
     label: 'Cache path',
+    zones: [{ id: 'origin', label: 'Origin', nodes: ['app', 'db'], tone: 'green' }],
     nodes: [
       { id: 'browser', x: 24, y: 180, w: 170, h: 84, label: 'Browser', sub: 'repeat visitors', tone: 'blue' },
       { id: 'edge', x: 236, y: 180, w: 156, h: 84, label: 'CDN edge', sub: 'ttl 60 s', tone: 'teal' },
@@ -91,6 +97,7 @@ export const SCENES: Record<SceneId, Scene> = {
   replicas: {
     id: 'replicas',
     label: 'Replicated database',
+    zones: [{ id: 'followers', label: 'Read replicas', nodes: ['f1', 'reports', 'f2'], tone: 'violet' }],
     nodes: [
       { id: 'browser', x: 24, y: 182, w: 166, h: 80, label: 'Browser', sub: 'reads + writes', tone: 'blue' },
       { id: 'app', x: 218, y: 182, w: 150, h: 80, label: 'App server', sub: 'routing', tone: 'green' },
@@ -115,6 +122,7 @@ export const SCENES: Record<SceneId, Scene> = {
   shards: {
     id: 'shards',
     label: 'Sharded data',
+    zones: [{ id: 'shards', label: 'Shard set', nodes: ['sA', 'sB', 'sC', 'sD'], tone: 'green' }],
     nodes: [
       { id: 'browser', x: 24, y: 182, w: 166, h: 80, label: 'Browser', sub: 'lookup by key', tone: 'blue' },
       { id: 'router', x: 218, y: 182, w: 152, h: 80, label: 'Shard router', sub: 'hash(key) % 4', tone: 'amber' },
@@ -157,6 +165,7 @@ export const SCENES: Record<SceneId, Scene> = {
   cluster: {
     id: 'cluster',
     label: 'Consensus cluster',
+    zones: [{ id: 'quorum', label: 'Consensus group', nodes: ['leader', 'fA', 'fB', 'fC'], tone: 'violet' }],
     nodes: [
       { id: 'client', x: 24, y: 182, w: 158, h: 80, label: 'Client', sub: 'write request', tone: 'blue' },
       { id: 'app', x: 208, y: 182, w: 148, h: 80, label: 'App server', sub: 'proposes', tone: 'green' },
@@ -181,6 +190,7 @@ export const SCENES: Record<SceneId, Scene> = {
   queue: {
     id: 'queue',
     label: 'Work queue',
+    zones: [{ id: 'workers', label: 'Worker pool', nodes: ['w1', 'w2'], tone: 'green' }],
     nodes: [
       { id: 'producer', x: 24, y: 180, w: 166, h: 84, label: 'Producer', sub: 'api server', tone: 'blue' },
       { id: 'queue', x: 236, y: 180, w: 152, h: 84, label: 'Queue', sub: 'jobs · at-least-once', tone: 'amber' },
@@ -203,6 +213,7 @@ export const SCENES: Record<SceneId, Scene> = {
   media: {
     id: 'media',
     label: 'Media storage',
+    zones: [{ id: 'storage', label: 'Storage layer', nodes: ['store', 'db'], tone: 'violet' }],
     nodes: [
       { id: 'cdn', x: 24, y: 40, w: 166, h: 80, label: 'CDN', sub: 'image variants', tone: 'teal' },
       { id: 'browser', x: 24, y: 180, w: 166, h: 84, label: 'Browser', sub: 'uploads + views', tone: 'blue' },
@@ -226,6 +237,7 @@ export const SCENES: Record<SceneId, Scene> = {
   security: {
     id: 'security',
     label: 'Auth path',
+    zones: [{ id: 'trusted', label: 'Trusted services', nodes: ['auth', 'kms'], tone: 'violet' }],
     nodes: [
       { id: 'browser', x: 24, y: 180, w: 166, h: 84, label: 'Browser', sub: 'session cookie', tone: 'blue' },
       { id: 'gateway', x: 230, y: 180, w: 154, h: 84, label: 'API gateway', sub: 'TLS · checks JWT', tone: 'amber' },
@@ -252,6 +264,7 @@ export const SCENES: Record<SceneId, Scene> = {
   services: {
     id: 'services',
     label: 'Service map',
+    zones: [{ id: 'svcs', label: 'Service tier', nodes: ['svcA', 'svcB'], tone: 'green' }],
     nodes: [
       { id: 'client', x: 24, y: 180, w: 160, h: 84, label: 'Client', sub: 'web + mobile', tone: 'blue' },
       { id: 'gateway', x: 216, y: 180, w: 152, h: 84, label: 'Gateway', sub: 'route · auth', tone: 'amber' },
@@ -276,6 +289,7 @@ export const SCENES: Record<SceneId, Scene> = {
   deploy: {
     id: 'deploy',
     label: 'Deployment',
+    zones: [{ id: 'envs', label: 'Environments', nodes: ['blue', 'green'], tone: 'green' }],
     nodes: [
       { id: 'users', x: 24, y: 180, w: 160, h: 84, label: 'Users', sub: 'live traffic', tone: 'blue' },
       { id: 'lb', x: 216, y: 180, w: 152, h: 84, label: 'Load balancer', sub: 'weighted split', tone: 'amber' },
@@ -365,6 +379,7 @@ export const SCENES: Record<SceneId, Scene> = {
   pipeline: {
     id: 'pipeline',
     label: 'Data pipeline',
+    zones: [{ id: 'streaming', label: 'Streaming layer', nodes: ['ingest', 'stream'], tone: 'amber' }],
     nodes: [
       { id: 'source', x: 24, y: 180, w: 170, h: 84, label: 'Events', sub: '2B / day', tone: 'blue' },
       { id: 'ingest', x: 238, y: 180, w: 150, h: 84, label: 'Ingest', sub: 'kafka', tone: 'amber' },

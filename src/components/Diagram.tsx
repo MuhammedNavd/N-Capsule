@@ -1,10 +1,14 @@
 import { useMemo } from 'react';
 import { SCENES } from '../data/scenes';
+import { iconOf } from '../data/diagramIcons';
 import { edgeKey } from '../data/topology';
-import type { SceneId, TopoEdge, TopoNode } from '../types';
+import type { IconKind, SceneId, Tone, TopoEdge, TopoNode } from '../types';
+import { Icon } from './DiagramIcon';
 
 type Point = { x: number; y: number };
 type Geo = { p0: Point; c: Point; p1: Point; nx: number; ny: number };
+
+type ZoneBox = { id: string; label: string; tone: Tone; x: number; y: number; w: number; h: number };
 
 function anchor(n: TopoNode, tx: number, ty: number): Point {
   const cx = n.x + n.w / 2;
@@ -42,16 +46,55 @@ function pointAt(g: Geo, t: number): Point {
   };
 }
 
-const TONE: Record<string, string> = {
-  blue: 'var(--tone-blue)',
-  violet: 'var(--tone-violet)',
-  amber: 'var(--tone-amber)',
-  green: 'var(--tone-green)',
-  red: 'var(--tone-red)',
-  teal: 'var(--tone-teal)',
-};
-
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
+
+/**
+ * A component card: tinted plate, role icon in a tile, then name and detail.
+ * The icon does the identifying (cylinder = database, chip = cache, rack =
+ * server), so the diagram reads like a real architecture blueprint rather than
+ * a grid of anonymous boxes.
+ */
+function Component({
+  n,
+  icon,
+  size,
+  tile,
+  tileY,
+  cx,
+}: {
+  n: TopoNode;
+  icon: IconKind;
+  size: number;
+  tile: number;
+  tileY: number;
+  cx: number;
+}) {
+  const { x, y, w, h } = n;
+  const tone = `var(--tone-${n.tone})`;
+  return (
+    <g>
+      <rect x={x + 1.5} y={y + 4} width={w} height={h} rx={13} fill="var(--node-shadow)" opacity="0.11" />
+      <rect x={x} y={y} width={w} height={h} rx={13} fill="var(--panel-2)" />
+      <rect x={x} y={y} width={w} height={h} rx={13} fill={tone} opacity="0.13" />
+      <rect x={x} y={y} width={w} height={h} rx={13} fill="none" stroke={tone} strokeWidth="1.7" />
+      <rect
+        x={cx - tile / 2}
+        y={tileY}
+        width={tile}
+        height={tile}
+        rx={8}
+        fill={tone}
+        fillOpacity="0.3"
+        stroke={tone}
+        strokeOpacity="0.55"
+        strokeWidth="1"
+      />
+      <g transform={`translate(${cx - size / 2} ${tileY + (tile - size) / 2})`} color="var(--text)">
+        <Icon kind={icon} size={size} />
+      </g>
+    </g>
+  );
+}
 
 export type DiagramProps = {
   active: string[];
@@ -66,8 +109,19 @@ export type DiagramProps = {
 export function Diagram({ active, focus, progress, running, subtitles, compact, scene = 'path' }: DiagramProps) {
   const sc = SCENES[scene] ?? SCENES.path;
 
-  const { byId, geo, view } = useMemo(() => {
+  const { byId, geo, view, zones } = useMemo(() => {
     const ids: Record<string, TopoNode> = Object.fromEntries(sc.nodes.map((n) => [n.id, n]));
+    const boxes: ZoneBox[] = [];
+    for (const z of sc.zones ?? []) {
+      const members = z.nodes.map((id) => ids[id]).filter((n): n is TopoNode => Boolean(n));
+      if (!members.length) continue;
+      const pad = 17;
+      const x0 = Math.min(...members.map((n) => n.x)) - pad;
+      const y0 = Math.min(...members.map((n) => n.y)) - pad;
+      const x1 = Math.max(...members.map((n) => n.x + n.w)) + pad;
+      const y1 = Math.max(...members.map((n) => n.y + n.h)) + pad;
+      boxes.push({ id: z.id, label: z.label, tone: z.tone ?? members[0].tone, x: x0, y: y0, w: x1 - x0, h: y1 - y0 });
+    }
     return {
       byId: ids,
       geo: Object.fromEntries(sc.edges.map((e) => [edgeKey(e), geometry(e, ids)])) as Record<string, Geo>,
@@ -75,6 +129,7 @@ export function Diagram({ active, focus, progress, running, subtitles, compact, 
         w: Math.max(980, ...sc.nodes.map((n) => n.x + n.w + 20)),
         h: Math.max(440, ...sc.nodes.map((n) => n.y + n.h + 20)),
       },
+      zones: boxes,
     };
   }, [sc]);
 
@@ -102,8 +157,11 @@ export function Diagram({ active, focus, progress, running, subtitles, compact, 
       aria-label={`${sc.label} diagram`}
     >
       <defs>
-        <pattern id="nc-grid" width="40" height="40" patternUnits="userSpaceOnUse">
-          <path d="M40 0H0V40" fill="none" stroke="var(--grid-line)" strokeWidth="1" />
+        <pattern id="nc-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+          <path d="M20 0H0V20" fill="none" stroke="var(--grid-line)" strokeWidth="1" opacity="0.5" />
+        </pattern>
+        <pattern id="nc-grid-major" width="100" height="100" patternUnits="userSpaceOnUse">
+          <path d="M100 0H0V100" fill="none" stroke="var(--grid-line)" strokeWidth="1.3" />
         </pattern>
         <marker id="nc-arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
           <path d="M1 1 L11 6 L1 11 z" fill="var(--hair-strong)" />
@@ -114,23 +172,81 @@ export function Diagram({ active, focus, progress, running, subtitles, compact, 
       </defs>
 
       <rect x="0" y="0" width={view.w} height={view.h} fill="url(#nc-grid)" />
+      <rect x="0" y="0" width={view.w} height={view.h} fill="url(#nc-grid-major)" />
+
+      <g className="zones">
+        {zones.map((z) => (
+          <g key={z.id} className="zone">
+            <rect
+              x={z.x}
+              y={z.y}
+              width={z.w}
+              height={z.h}
+              rx={22}
+              fill={`var(--tone-${z.tone})`}
+              fillOpacity="0.07"
+              stroke={`var(--tone-${z.tone})`}
+              strokeOpacity="0.6"
+              strokeWidth="1.5"
+              strokeDasharray="8 7"
+            />
+            <rect
+              x={z.x + 12}
+              y={z.y - 9}
+              width={z.label.length * 6.1 + 24}
+              height={18}
+              rx={9}
+              fill="var(--panel-2)"
+              stroke={`var(--tone-${z.tone})`}
+              strokeOpacity="0.55"
+              strokeWidth="1.2"
+            />
+            <text
+              x={z.x + 24}
+              y={z.y + 3.5}
+              fontFamily="var(--mono)"
+              fontSize="8.5"
+              fontWeight="700"
+              letterSpacing="0.16em"
+              fill="var(--muted)"
+            >
+              {z.label.toUpperCase()}
+            </text>
+          </g>
+        ))}
+      </g>
 
       <g className="edges">
         {sc.edges.map((e) => {
           const key = edgeKey(e);
           const g = geo[key];
           const on = activeSet.has(key);
+          const d = `M ${g.p0.x} ${g.p0.y} Q ${g.c.x} ${g.c.y} ${g.p1.x} ${g.p1.y}`;
           return (
-            <path
-              key={key}
-              d={`M ${g.p0.x} ${g.p0.y} Q ${g.c.x} ${g.c.y} ${g.p1.x} ${g.p1.y}`}
-              fill="none"
-              stroke={on ? 'var(--accent)' : 'var(--hair-strong)'}
-              strokeWidth={on ? 2.6 : 1.5}
-              strokeDasharray={on ? undefined : e.dashed ? '2 7' : '4 7'}
-              markerEnd={on ? 'url(#nc-arrow-hot)' : 'url(#nc-arrow)'}
-              opacity={on ? 1 : 0.55}
-            />
+            <g key={key}>
+              {on && <path d={d} fill="none" stroke="var(--accent)" strokeWidth="8" opacity="0.13" strokeLinecap="round" />}
+              <path
+                d={d}
+                fill="none"
+                stroke={on ? 'var(--accent)' : 'var(--hair-strong)'}
+                strokeWidth={on ? 2.6 : 1.5}
+                strokeDasharray={on ? undefined : e.dashed ? '2 7' : '4 7'}
+                markerEnd={on ? 'url(#nc-arrow-hot)' : 'url(#nc-arrow)'}
+                opacity={on ? 1 : 0.55}
+              />
+              {on && (
+                <path
+                  className="edge-flow"
+                  d={d}
+                  fill="none"
+                  stroke="var(--text)"
+                  strokeWidth="2.4"
+                  strokeDasharray="26 220"
+                  strokeLinecap="round"
+                  opacity="0.45"
+                />
+              )}
+            </g>
           );
         })}
       </g>
@@ -143,12 +259,30 @@ export function Diagram({ active, focus, progress, running, subtitles, compact, 
             const offset = ei * 0.1 + lane * 0.22;
             const raw = clamp01((progress * 1.55 - offset) / 0.5);
             if (progress <= 0.001 || raw <= 0.001 || raw >= 0.999) return null;
-            const p = pointAt(g, raw);
             const laneOffset = (lane - 1) * 7;
+            const p = pointAt(g, raw);
+            const trail = [0.028, 0.055, 0.082].map((off) => pointAt(g, Math.max(0, raw - off)));
             return (
-              <g key={`${key}-${lane}`} opacity={0.95}>
-                <circle cx={p.x + g.nx * laneOffset} cy={p.y + g.ny * laneOffset} r="7.5" fill="var(--accent)" opacity="0.18" />
-                <circle cx={p.x + g.nx * laneOffset} cy={p.y + g.ny * laneOffset} r="3.6" fill="var(--accent)" stroke="var(--node-fill)" strokeWidth="1.4" />
+              <g key={`${key}-${lane}`}>
+                {trail.map((q, ti) => (
+                  <circle
+                    key={ti}
+                    cx={q.x + g.nx * laneOffset}
+                    cy={q.y + g.ny * laneOffset}
+                    r={3 - ti * 0.7}
+                    fill="var(--accent)"
+                    opacity={0.34 - ti * 0.09}
+                  />
+                ))}
+                <circle cx={p.x + g.nx * laneOffset} cy={p.y + g.ny * laneOffset} r="7" fill="var(--accent)" opacity="0.18" />
+                <circle
+                  cx={p.x + g.nx * laneOffset}
+                  cy={p.y + g.ny * laneOffset}
+                  r="3.4"
+                  fill="var(--accent)"
+                  stroke="var(--paper)"
+                  strokeWidth="1.2"
+                />
               </g>
             );
           });
@@ -162,18 +296,22 @@ export function Diagram({ active, focus, progress, running, subtitles, compact, 
           const lit = on || onPath;
           const isTarget = onPath;
           const cx = n.x + n.w / 2;
-          const cy = n.y + n.h / 2;
           const sub = subtitles?.[n.id] ?? n.sub;
+          const size = n.h >= 84 ? 28 : n.h >= 76 ? 24 : 21;
+          const tile = size + 6;
+          const tileY = n.y + 5;
+          const labelY = n.y + n.h - (n.h >= 76 ? 26 : 24);
+          const subY = n.y + n.h - 9;
           return (
             <g key={n.id} className={`node${lit ? ' is-focus' : ' is-dim'}${on && isTarget ? ' is-hit' : ''}`}>
               {active.length === 0 && on && (
                 <rect
                   className="node-ring"
-                  x={n.x - 7}
-                  y={n.y - 7}
-                  width={n.w + 14}
-                  height={n.h + 14}
-                  rx={18}
+                  x={n.x - 6}
+                  y={n.y - 6}
+                  width={n.w + 12}
+                  height={n.h + 12}
+                  rx={17}
                   fill="none"
                   stroke="var(--accent)"
                   strokeWidth="2"
@@ -183,54 +321,51 @@ export function Diagram({ active, focus, progress, running, subtitles, compact, 
               {on && isTarget && (
                 <rect
                   className="node-halo"
-                  x={n.x - 7}
-                  y={n.y - 7}
-                  width={n.w + 14}
-                  height={n.h + 14}
-                  rx={18}
+                  x={n.x - 6}
+                  y={n.y - 6}
+                  width={n.w + 12}
+                  height={n.h + 12}
+                  rx={17}
                   fill="none"
                   stroke="var(--accent)"
                   strokeWidth="2"
                 />
               )}
-              <rect x={n.x + 3} y={n.y + 5} width={n.w} height={n.h} rx={14} fill="var(--node-shadow)" />
-              <rect
-                x={n.x}
-                y={n.y}
-                width={n.w}
-                height={n.h}
-                rx={14}
-                fill="var(--node-fill)"
-                stroke={lit ? 'var(--accent)' : 'var(--stroke)'}
-                strokeWidth={lit ? 2.4 : 2}
-              />
-              <circle cx={n.x + 17} cy={n.y + 17} r={4.5} fill={TONE[n.tone]} stroke="var(--stroke)" strokeWidth="1.4" />
+              <Component n={n} icon={iconOf(n)} size={size} tile={tile} tileY={tileY} cx={cx} />
               <text
                 x={cx}
-                y={cy - 4}
+                y={labelY}
                 textAnchor="middle"
                 fontFamily="var(--mono)"
-                fontSize={compact ? 12.5 : 13.5}
+                fontSize={compact ? 12 : 13}
                 fontWeight="700"
                 fill="var(--text)"
-                letterSpacing="0.02em"
+                letterSpacing="0.01em"
               >
                 {n.label}
               </text>
               <text
                 x={cx}
-                y={cy + 15}
+                y={subY}
                 textAnchor="middle"
                 fontFamily="var(--mono)"
-                fontSize="10"
-                fill="var(--muted)"
-                letterSpacing="0.03em"
+                fontSize="9.6"
+                fill="var(--text-2)"
+                letterSpacing="0.02em"
+                opacity="0.9"
               >
                 {sub}
               </text>
             </g>
           );
         })}
+      </g>
+
+      <g className="frame" stroke="var(--hair-strong)" strokeWidth="1.6" fill="none" opacity="0.6">
+        <path d="M 12 26 V 12 H 26" />
+        <path d={`M ${view.w - 26} 12 H ${view.w - 12} V 26`} />
+        <path d={`M 12 ${view.h - 26} V ${view.h - 12} H 26`} />
+        <path d={`M ${view.w - 26} ${view.h - 12} H ${view.w - 12} V ${view.h - 26}`} />
       </g>
     </svg>
   );
