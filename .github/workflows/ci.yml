@@ -17,6 +17,8 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run verify
       - run: bun run build
+      - name: Generated tutor function is current
+        run: git diff --exit-code -- api/tutor.mjs
 
   e2e:
     name: Browser smoke tests

@@ -1,8 +1,8 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { ALL_LESSONS, findLesson } from '../src/data/lessons';
-import { buildSystemPrompt, TUTOR_TOOLS } from '../src/server/tutorPrompt';
-import { runTool } from '../src/server/tools';
-import { hasUpstreamKey, streamChat, UpstreamError, type ChatMessage } from '../src/server/zai';
+import { ALL_LESSONS, findLesson } from '../data/lessons';
+import { buildSystemPrompt, TUTOR_TOOLS } from './tutorPrompt';
+import { runTool } from './tools';
+import { hasUpstreamKey, streamChat, UpstreamError, type ChatMessage } from './zai';
 import {
   LIMITS,
   parseCookie,
@@ -11,8 +11,8 @@ import {
   signQuota,
   takeBudget,
   utcDay,
-} from '../src/server/limits';
-import { probePublicUrl } from '../src/server/ssrf';
+} from './limits';
+import { probePublicUrl } from './ssrf';
 
 export const config = { maxDuration: 30 };
 

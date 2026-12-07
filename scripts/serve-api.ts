@@ -3,7 +3,7 @@
 // With no ZAI_API_KEY the handler answers from its mock path; production never
 // takes that path.
 import { createServer } from 'node:http';
-import handler from '../api/tutor.ts';
+import handler from '../api/tutor.mjs';
 
 const requested = Number(process.env.PORT ?? '');
 const port = Number.isFinite(requested) && requested > 0 ? requested : 8787;
