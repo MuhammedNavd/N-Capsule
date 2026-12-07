@@ -105,3 +105,30 @@ test('compact mode at 1600x500 keeps a usable diagram without page scroll', asyn
   const doc = await page.evaluate(() => [document.documentElement.scrollHeight, window.innerHeight]);
   expect(doc[0]).toBeLessThanOrEqual(doc[1] + 1);
 });
+
+test('tutor streams an answer and follows its step tool', async ({ page }) => {
+  await page.route('**/api/tutor', async (route) => {
+    const body =
+      'data: {"type":"text","value":"DNS turns a name into an address."}\n\n' +
+      'data: {"type":"tool","name":"goto_step","ok":true,"label":"Moved to How a Request Travels · TLS handshake","action":{"lessonId":"request-lifecycle","stepIndex":3}}\n\n' +
+      'data: {"type":"done"}\n\n';
+    await route.fulfill({
+      status: 200,
+      headers: { 'content-type': 'text/event-stream', 'x-tutor-remaining': '39' },
+      body,
+    });
+  });
+
+  await page.goto(LEARN);
+  await page.getByRole('button', { name: 'Ask the tutor' }).click();
+  await page.getByRole('textbox', { name: 'Your question' }).fill('What does DNS do?');
+  await page.getByRole('button', { name: 'Send question' }).click();
+
+  await expect(page.locator('.tutor-msg[data-role="assistant"]').last()).toContainText('DNS turns a name into an address.');
+  await expect(page.locator('.tutor-msg[data-role="note"]')).toContainText('TLS handshake');
+  await expect(page).toHaveURL(/request-lifecycle\/4/);
+  await expect(page.locator('.tutor-foot')).toContainText('39 messages left today');
+
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.tutor')).toHaveCount(0);
+});

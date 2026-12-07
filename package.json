@@ -6,7 +6,8 @@
   "description": "N-Capsule — an interactive request lifecycle lab",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "build": "tsc --noEmit && vite build",
+    "dev:api": "bun scripts/serve-api.ts",
+    "build": "tsc --noEmit && tsc -p tsconfig.api.json && vite build",
     "preview": "vite preview --host 127.0.0.1",
     "verify": "bun scripts/verify-diagrams.ts",
     "test:e2e": "playwright test"
@@ -17,6 +18,7 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^4.3.4",

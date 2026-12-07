@@ -17,7 +17,9 @@ type IconName =
   | 'close'
   | 'arrow-right'
   | 'link'
-  | 'pulse';
+  | 'pulse'
+  | 'chat'
+  | 'send';
 
 const PATHS: Record<IconName, JSX.Element> = {
   replay: (
@@ -87,6 +89,18 @@ const PATHS: Record<IconName, JSX.Element> = {
     </>
   ),
   pulse: <path d="M2 12h4l3-8 4 16 3-8h6" />,
+  chat: (
+    <>
+      <path d="M4 5h16v11H10l-6 4z" />
+      <path d="M8 10h8M8 13h5" />
+    </>
+  ),
+  send: (
+    <>
+      <path d="M4 12l16-8-6 16-3-6z" />
+      <path d="M11 14l4-4" />
+    </>
+  ),
 };
 
 export function Icon({ name, size = 14, stroke = 1.9 }: { name: IconName; size?: number; stroke?: number }) {

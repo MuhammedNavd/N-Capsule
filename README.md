@@ -17,11 +17,31 @@ Live: https://n-capsule.vercel.app
 https://n-capsule.vercel.app/api/n-capsule.json
 ```
 
+## Tutor agent
+
+The floating **Ask the tutor** button opens a chat that is grounded in the 40 lessons and can move the reader with a `goto_step` tool. It runs in `api/tutor.ts` (a Vercel Node function), so the model key never reaches the browser.
+
+```bash
+bun run dev:api    # function + mock replies on 127.0.0.1:8787
+bun run dev        # vite proxies /api/tutor to it
+```
+
+Without `ZAI_API_KEY` the function refuses to run in production and answers from a mock stream outside it. Set the key in Vercel → Project → Settings → Environment Variables; optional overrides are in `.env.example`. The default model is `glm-4.7-flash`, which is free at the provider; `ZAI_MODEL` switches it.
+
+Guardrails in `api/tutor.ts` and `src/server/`:
+
+- same-origin `Origin` check, POST only, 24 KB body cap, 8-turn / 6 000-character history;
+- signed `HttpOnly` cookie for 40 messages per visitor per UTC day (HMAC with a server-only secret);
+- in-memory limits of 10 requests/minute and 80/day per IP plus 500/day per instance, which bound abuse even when cookies are cleared;
+- `max_tokens: 400`, one tool round trip, 25 s upstream timeout;
+- `check_url` re-validates scheme, credentials, port (80/443), hostname and every DNS answer, and repeats that on each redirect, then drops the response body — private, loopback, CGNAT, link-local and documentation ranges are blocked.
+
 ## Scripts
 
 ```bash
 bun install
 bun run dev            # http://127.0.0.1:5173
+bun run dev:api        # tutor function (mock unless ZAI_API_KEY is set)
 bun run build          # tsc --noEmit + vite build
 bun run preview        # preview the production build
 bun run verify          # diagram + curriculum verifier

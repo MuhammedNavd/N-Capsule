@@ -4,6 +4,7 @@ import { CourseSidebar } from './components/CourseSidebar';
 import { LessonStage } from './components/LessonStage';
 import { SearchPalette } from './components/SearchPalette';
 import { Simulator } from './components/Simulator';
+import { TutorPanel } from './components/TutorPanel';
 import { ALL_LESSONS, MODULES, findLesson, lessonKey } from './data/lessons';
 import { DEFAULT_CONFIG, parseConfig, serializeConfig, type SimConfig } from './lib/model';
 
@@ -226,6 +227,7 @@ export default function App() {
       </main>
 
       {palette && <SearchPalette onClose={() => setPalette(false)} onPick={jumpTo} />}
+      <TutorPanel lessonId={lessonId} step={step} onJump={jumpTo} />
     </div>
   );
 }
