@@ -8,7 +8,12 @@ import { TutorPanel } from './components/TutorPanel';
 import { ALL_LESSONS, MODULES, findLesson, lessonKey } from './data/lessons';
 import { DEFAULT_CONFIG, parseConfig, serializeConfig, type SimConfig } from './lib/model';
 
-const PROGRESS_KEY = 'ncapsule.progress.v1';
+// Progress belongs to the visit, not to the browser. `localStorage` is shared by
+// every window of a profile (and by a private session that is still open), so a
+// link opened in another tab or window would inherit someone else's course
+// completion. `sessionStorage` is scoped to one tab: a shared link, a new window
+// or a private window starts at zero, and that tab keeps tracking from there.
+const PROGRESS_KEY = 'ncapsule.progress.v2';
 const THEME_KEY = 'ncapsule.theme';
 
 type Mode = 'learn' | 'sim';
@@ -30,6 +35,22 @@ function setStored(key: string, value: string) {
   }
 }
 
+function getSession(key: string): string | null {
+  try {
+    return sessionStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function setSession(key: string, value: string) {
+  try {
+    sessionStorage.setItem(key, value);
+  } catch {
+    /* ignore quota or privacy-mode failures */
+  }
+}
+
 function readTheme(): 'light' | 'dark' {
   const saved = getStored(THEME_KEY);
   if (saved === 'light' || saved === 'dark') return saved;
@@ -38,7 +59,7 @@ function readTheme(): 'light' | 'dark' {
 
 function readProgress(): Set<string> {
   try {
-    const raw = getStored(PROGRESS_KEY);
+    const raw = getSession(PROGRESS_KEY);
     if (!raw) return new Set();
     const arr = JSON.parse(raw);
     return new Set(Array.isArray(arr) ? arr.filter((x): x is string => typeof x === 'string') : []);
@@ -153,7 +174,7 @@ export default function App() {
       if (prev.has(key)) return prev;
       const next = new Set(prev);
       next.add(key);
-      setStored(PROGRESS_KEY, JSON.stringify([...next]));
+      setSession(PROGRESS_KEY, JSON.stringify([...next]));
       return next;
     });
   }, [lessonId]);

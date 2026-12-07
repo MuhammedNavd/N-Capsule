@@ -6,7 +6,7 @@ Live: https://n-capsule.vercel.app
 
 ## What is inside
 
-- **Learn** — every lesson walks the same request through a scene-aware diagram (17 topologies), with copy, metrics and a step timeline. Progress is saved locally.
+- **Learn** — every lesson walks the same request through a scene-aware diagram (17 topologies), with copy, metrics and a step timeline. Progress is tracked per visit — a link opened in a new tab or window, and any private window, starts at zero.
 - **Simulator** — tune RTT, DB time, assets, protocol, DNS cache and CDN, then read the waterfall, diagnosis and shareable URL. Presets come from the N-Capsule endpoint.
 
 ## Endpoint
